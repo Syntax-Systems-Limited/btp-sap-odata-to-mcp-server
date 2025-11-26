@@ -49,10 +49,11 @@ export class HierarchicalSAPToolRegistry {
             "search-sap-services",
             {
                 title: "Search SAP Services",
-                description: "🔐 AUTHENTICATION AWARE: Search and filter available SAP OData services by name, category, or keyword. Service discovery uses technical user, but data operations will require user authentication. Use this first to find relevant services before accessing entities.",
+                description: "Search and filter available SAP OData services by name, keyword. Use this first to find relevant services before accessing entities.",
                 inputSchema: {
                     query: z.string().optional().describe("Search term to filter services (name, title, description)"),
-                    category: z.enum(["business-partner", "sales", "finance", "procurement", "hr", "logistics", "all"]).optional().describe("Service category filter"),
+                    // SYNTAX: categories don't work well (bots try to find services in the wrong ones), so let's disable it
+                    // category: z.enum(["business-partner", "sales", "finance", "procurement", "hr", "logistics", "all"]).optional().describe("Service category filter"),
                     limit: z.number().min(1).max(20).default(10).describe("Maximum number of services to return")
                 }
             },
@@ -66,7 +67,7 @@ export class HierarchicalSAPToolRegistry {
             "discover-service-entities",
             {
                 title: "Discover Service Entities",
-                description: "🔐 AUTHENTICATION AWARE: List all entities and their capabilities within a specific SAP service. Entity discovery uses technical user, but actual data access requires user authentication. Use this after finding a service to understand what data you can work with.",
+                description: "List all entities and their capabilities within a specific SAP service. Use this after finding a service to understand what data you can work with.",
                 inputSchema: {
                     serviceId: z.string().describe("The SAP service ID from search-sap-services (use the 'id' field, NOT the 'title' field)"),
                     showCapabilities: z.boolean().default(true).describe("Show CRUD capabilities for each entity")
@@ -82,7 +83,7 @@ export class HierarchicalSAPToolRegistry {
             "get-entity-schema",
             {
                 title: "Get Entity Schema",
-                description: "🔐 AUTHENTICATION AWARE: Get detailed schema information for a specific entity including properties, types, keys, and constraints. Schema access uses technical user, but data operations require user authentication.",
+                description: "Get detailed schema information for a specific entity including properties, types, keys, and constraints.",
                 inputSchema: {
                     serviceId: z.string().describe("The SAP service ID from search-sap-services (use the 'id' field, NOT the 'title' field)"),
                     entityName: z.string().describe("The entity name from discover-service-entities (use the 'name' field, NOT the 'entitySet' field)")
@@ -98,7 +99,7 @@ export class HierarchicalSAPToolRegistry {
             "execute-entity-operation",
             {
                 title: "Execute Entity Operation",
-                description: "🔒 AUTHENTICATION REQUIRED: Perform CRUD operations on SAP entities using authenticated user context. This tool requires valid JWT token for authorization and audit trail. Use discover-service-entities first to understand available entities and their schemas. Operations execute under user's SAP identity.",
+                description: "Perform CRUD operations on SAP entities. Use discover-service-entities first to understand available entities and their schemas.",
                 inputSchema: {
                     serviceId: z.string().describe("The SAP service ID from search-sap-services (use the 'id' field, NOT the 'title' field)"),
                     entityName: z.string().describe("The entity name from discover-service-entities (use the 'name' field, NOT the 'entitySet' field)"),
@@ -192,21 +193,22 @@ export class HierarchicalSAPToolRegistry {
 
             let filteredServices = this.discoveredServices;
 
-            // Filter by category first
-            if (category && category !== "all") {
-                filteredServices = filteredServices.filter(service =>
-                    this.serviceCategories.get(service.id)?.includes(category)
-                );
-            }
+            // Syntax: Glencore DEMO - Don't filter anything, always return all services
+            // // Filter by category first
+            // if (category && category !== "all") {
+            //     filteredServices = filteredServices.filter(service =>
+            //         this.serviceCategories.get(service.id)?.includes(category)
+            //     );
+            // }
 
-            // Filter by search query
-            if (query) {
-                filteredServices = filteredServices.filter(service =>
-                    service.id.toLowerCase().includes(query) ||
-                    service.title.toLowerCase().includes(query) ||
-                    service.description.toLowerCase().includes(query)
-                );
-            }
+            // // Filter by search query
+            // if (query) {
+            //     filteredServices = filteredServices.filter(service =>
+            //         service.id.toLowerCase().includes(query) ||
+            //         service.title.toLowerCase().includes(query) ||
+            //         service.description.toLowerCase().includes(query)
+            //     );
+            // }
 
             // Apply limit
             const totalFound = filteredServices.length;

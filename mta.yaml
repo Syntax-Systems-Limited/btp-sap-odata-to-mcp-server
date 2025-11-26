@@ -18,7 +18,7 @@ modules:
     path: ./
     parameters:
       app-name: sap-mcp-server-${space}
-      memory: 512M
+      memory: 1G
       disk-quota: 1G
       buildpack: nodejs_buildpack
       command: npm run start
@@ -41,6 +41,7 @@ modules:
       - name: sap-mcp-destination
       - name: sap-mcp-connectivity
       - name: sap-mcp-xsuaa
+      - name: logging
 
 resources:
   # Destination Service
@@ -70,3 +71,12 @@ resources:
       config:
         xsappname: btp-sap-odata-to-mcp-server-${space}
         tenant-mode: dedicated
+
+  # Logging service instance 
+  - name: logging
+    type: org.cloudfoundry.managed-service
+    optional: true # Kibana license may not be available
+    parameters:
+      service: application-logs
+      service-name: sap-mcp-logs
+      service-plan: lite
